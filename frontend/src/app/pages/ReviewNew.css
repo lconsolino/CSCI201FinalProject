@@ -1,0 +1,84 @@
+.review-paper {
+    width: 100%;
+    background: white;
+    overflow: hidden;
+    min-height: 100vh;
+  }
+  
+  .review-header {
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+    background: white;
+  }
+  
+  .review-content {
+    padding: 24px;
+    padding-bottom: 100px; /* space for submit button */
+  }
+  
+  .review-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 0;
+  }
+  
+  .location-name {
+    color: #990000;
+  }
+  
+  .toggle-item {
+    background: #990000;
+    box-shadow: 0 2px 8px rgba(153, 0, 0, 0.3);
+    border: none;
+    border-radius: 14px;
+    padding: 0.9rem 1.55rem;
+  }
+  
+  .toggle-label {
+    color: white;
+    letter-spacing: 0.35px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  
+  /* mantine switch styling */
+  .toggle-item .mantine-Switch-track[data-checked] {
+    background-color: #4CAF50 !important;
+    border-color: #4CAF50 !important;
+  }
+  
+  .slider-item {
+    background: #990000;
+    box-shadow: 0 2px 8px rgba(153, 0, 0, 0.3);
+    border: none;
+    border-radius: 14px;
+  }
+  
+  .slider-label {
+    color: white;
+    letter-spacing: 0.35px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  
+  .submit-btn {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 12px;
+    background: #990000 !important;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(153, 0, 0, 0.3);
+    transition: background 0.3s, transform 0.1s;
+    z-index: 20;
+    min-width: 200px;
+  }
+  
+  .submit-btn:hover {
+    background: #770000 !important;
+  }
+  
+  .submit-btn:active {
+    transform: translateX(-50%) scale(0.98);
+  }
