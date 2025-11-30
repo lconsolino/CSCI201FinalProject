@@ -1,7 +1,7 @@
 import { createRootRoute, createRoute, Router } from "@tanstack/react-router"
 import App from "./App"
 import Login from "./pages/Login"
-import Map from "./pages/Map"
+import MapPage from "./pages/Map"
 
 const rootRoute = createRootRoute({
     component: App
@@ -16,7 +16,7 @@ const loginRoute = createRoute({
 const mapRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/map",
-    component: Map
+    component: MapPage
 })
 
 const routeTree = rootRoute.addChildren([loginRoute, mapRoute])
