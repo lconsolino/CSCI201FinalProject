@@ -1,12 +1,58 @@
 {
-    "users": [
+    "locations": [
         {
-            "name": "test",
-            "id": 1
+            "location_id": 1,
+            "name": "Doheny Library",
+            "latitude": 34.0202,
+            "longitude": -118.2837,
+            "address": "3550 Trousdale Parkway, Los Angeles, CA 90089",
+            "description": "It looks very pretty :) TRUE ",
+            "avg_wifi": 0.0,
+            "avg_restrooms": 0.0,
+            "avg_outlets": 0.0,
+            "avg_metro": 0.0,
+            "avg_parking": 0.0,
+            "avg_bike_racks": 0.0,
+            "avg_noise": 0.0,
+            "avg_seating": 0.0,
+            "overall_rating": 4.5,
+            "num_reviews": 4
         },
         {
-            "name": "test2",
-            "id": 2
+            "location_id": 2,
+            "name": "Leavey Library",
+            "latitude": 34.0219,
+            "longitude": -118.2829,
+            "address": "651 W 35th St, Los Angeles, CA 90089",
+            "description": "It's open 24/7 yay!",
+            "avg_wifi": 0.0,
+            "avg_restrooms": 0.0,
+            "avg_outlets": 0.0,
+            "avg_metro": 0.0,
+            "avg_parking": 0.0,
+            "avg_bike_racks": 0.0,
+            "avg_noise": 0.0,
+            "avg_seating": 0.0,
+            "overall_rating": 3.0,
+            "num_reviews": 4
+        },
+        {
+            "location_id": 3,
+            "name": "Annenberg",
+            "latitude": 34.0220,
+            "longitude": -118.2866,
+            "address": "651 W 35th St, Los Angeles, CA 90089dk",
+            "description": "good sandwiches and coffee",
+            "avg_wifi": 0.0,
+            "avg_restrooms": 0.0,
+            "avg_outlets": 0.0,
+            "avg_metro": 0.0,
+            "avg_parking": 0.0,
+            "avg_bike_racks": 0.0,
+            "avg_noise": 0.0,
+            "avg_seating": 0.0,
+            "overall_rating": 5.0,
+            "num_reviews": 4
         }
     ]
 }
