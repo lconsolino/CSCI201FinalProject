@@ -173,13 +173,17 @@ public class Add_Review extends HttpServlet {
 				
 			}
 			else {
-				response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+				response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 				pr.print("{\"success\": false}");
 			}
 			
 		}catch (SQLException sqle) {
+			response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+			pr.print("{\"success\": false}");
 			System.out.println("SQLE"+sqle.getMessage());
 		}catch(Exception ex) {
+			response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+			pr.print("{\"success\": false}");
 			System.out.println("EX: " +ex.getMessage());
 		}finally {
 			try {
