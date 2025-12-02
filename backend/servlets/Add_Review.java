@@ -21,7 +21,6 @@ public class Add_Review extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	protected void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException{
 		
-		System.out.println("hi");
 		String user_id = request.getParameter("user_id");
 		String location_id = request.getParameter("location_id");
 		String noise_level = request.getParameter("noise_level");
@@ -80,11 +79,11 @@ public class Add_Review extends HttpServlet {
 				int num_reviews = rs.getInt("num_reviews");
 				if(num_reviews == 0) {
 					
-					System.out.println("1");
+
 					PreparedStatement ps3 = conn.prepareStatement("UPDATE Locations SET avg_wifi= ?, avg_restrooms=?, avg_outlets = ?, avg_metro =?,"
 							+ "avg_parking = ?, avg_bike_racks = ?, avg_noise = ?, avg_seating = ?, overall_rating = ?, num_reviews = ? "
 							+ "WHERE location_id = ? ");
-					System.out.println("2");
+
 					ps3.setString(1, has_wifi);
 					ps3.setString(2, has_restrooms);
 					ps3.setString(3, has_outlets);
@@ -96,9 +95,9 @@ public class Add_Review extends HttpServlet {
 					ps3.setString(9, rev_rating);
 					ps3.setInt(10, 1);
 					ps3.setString(11, location_id);
-					System.out.println("3");
+
 					ps3.executeUpdate();
-					System.out.println("4");
+
 					PreparedStatement query_user = conn.prepareStatement("SELECT reviews_created FROM Users WHERE user_id = ?");
 					query_user.setString(1, user_id);
 					rs = query_user.executeQuery();
