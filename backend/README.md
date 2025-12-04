@@ -8,3 +8,4 @@
 ## Database Starters
 1. Run CSCI201_Project_Locations_Table_Starter and CSCI_Project_User_Table_Starter in MySQL
 2. Run CSCI201_Project_Reviews_Table_Starter in MySQL
+3. Run CSCI201_Project_Add_Password in MySQL
