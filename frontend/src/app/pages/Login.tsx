@@ -6,14 +6,14 @@ const Login = () => {
     const navigate = useNavigate();
 
     const takeToSSO = () => {
-        console.log("sso");
         localStorage.setItem("isLoggedIn",  "true");
+        // make sso request
+        navigate({to: "/map"});
     }
 
     const takeToMapGuest = () => {
-        console.log("redirect to map");
         localStorage.setItem("isLoggedIn", "false");
-        navigate({to: "/map"})
+        navigate({to: "/map"});
     }
 
     return (

@@ -1,6 +1,7 @@
 export type User = {
-    id: Number,
-    name: string,
-    email: string,
-    created_at: string
+    user_id: number,
+    user_name: string,
+    usc_email: string,
+    user_created_at: string,
+    reviews_created: number
 }
