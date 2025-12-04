@@ -16,6 +16,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: './setup.js', 
+    setupFiles: './src/tests/setup.js', 
   }
 })
