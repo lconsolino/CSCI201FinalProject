@@ -34,7 +34,7 @@ public class View_Reviews_Servlet extends HttpServlet {
 
             Class.forName("com.mysql.cj.jdbc.Driver");
             conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/CSCI201_PROJECT_DATABASE?"
-                    + "user=root&password=N!kku72706");
+                    + "user=root&password=root");
 
             String query = "SELECT user_id, rev_rating, comment, rev_created_at FROM reviews WHERE location_id = ? ORDER BY rev_created_at DESC";
             ps = conn.prepareStatement(query);
