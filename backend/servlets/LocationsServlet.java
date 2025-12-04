@@ -29,7 +29,7 @@ public class LocationsServlet extends HttpServlet{
 		try {
 			//change if needed
 			Class.forName("com.mysql.cj.jdbc.Driver");
-			conn = DriverManager.getConnection("jdbc:mysql://localhost/CSCI201_Project_Database?"
+			conn = DriverManager.getConnection("jdbc:mysql://localhost/CSCI201_PROJECT_DATABASE?"
 					+ "user=root&password=root");
 			String sql = "SELECT * FROM locations";
 			stmt = conn.createStatement();
@@ -93,3 +93,4 @@ public class LocationsServlet extends HttpServlet{
 	}
 	
 }
+
