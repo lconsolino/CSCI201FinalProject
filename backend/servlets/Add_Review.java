@@ -42,7 +42,7 @@ public class Add_Review extends HttpServlet {
 		ResultSet rs = null;
 		try {
 			Class.forName("com.mysql.cj.jdbc.Driver");
-			conn = DriverManager.getConnection("jdbc:mysql://localhost/CSCI201_Project_Database?user=root&password=root");
+			conn = DriverManager.getConnection("jdbc:mysql://localhost/CSCI201_PROJECT_DATABASE?user=root&password=root");
 			
 			PreparedStatement ps = conn.prepareStatement("INSERT INTO "
 					+ "Reviews(location_id,user_id,noise_level,seating_availability,has_wifi,has_restrooms,"
