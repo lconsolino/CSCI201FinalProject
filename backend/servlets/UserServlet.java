@@ -40,7 +40,7 @@ public class UserServlet extends HttpServlet{
 		try {
 			//change as needed
 			Class.forName("com.mysql.cj.jdbc.Driver");
-			conn = DriverManager.getConnection("jdbc:mysql://localhost/csci201_project_database?"
+			conn = DriverManager.getConnection("jdbc:mysql://localhost/CSCI201_PROJECT_DATABASE?"
 					+ "user=root&password=root");
 			
 			
