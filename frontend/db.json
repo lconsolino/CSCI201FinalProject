@@ -1,4 +1,13 @@
 {
+    "users": [
+        {   
+            "id": 0,
+            "user_name": "hello",
+            "usc_email": "idkkk",
+            "user_created_at": "idk",
+            "reviews_created": 3
+        }
+    ],
     "locations": [
         {
             "location_id": 1,

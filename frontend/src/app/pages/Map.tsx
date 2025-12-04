@@ -6,6 +6,8 @@ import { APIProvider, Map, AdvancedMarker } from "@vis.gl/react-google-maps";
 import GetAllLocations from "../../api/map-service";
 import pin from "../../assets/pin.png";
 import "../index.css"
+import { useNavigate } from "@tanstack/react-router";
+import UserFunctions from "../../api/login-service"
 
 interface NameAndRating {
     name: string,
@@ -17,21 +19,12 @@ interface MapIdk {
     mapItem: MapItem
 }
 
+// TODO: Navigate to review pages onclick
+
 const HoverBox:React.FC<NameAndRating> = ({name, rating}) => {
 
-    const ratingToStars = (rating: number) => {
-        // 4.5, 4 filled, 5-4 = 1 empty,
-        // potentially %
-        // rating -> [0, 10] floor to the nearest .5 rating 
-        // 4 -> every collection of 4 / 2 == 2 star, 4 % 2 == 0, 0 half stars
-        // 5 -> 5 / 2 == 2 stars, 5 % 2 == 1, 1 half star 2 stars + half star
-        // 4.5 * 2 = 9 half stars
-        // 4.67
-        // const hello: number = Math.floor(rating * 2);
-        //9/2 = trun(4.5) = 4 + 1 + (5-4) = 1
-        // successfully onelined :D
-        return "★".repeat(Math.trunc(Math.floor(rating * 2) / 2)) + '\u2be8'.repeat(Math.floor(rating * 2) % 2) + "☆".repeat(5-(Math.trunc(Math.floor(rating * 2)/2) + (Math.floor(rating * 2) % 2)));
-    }
+    const ratingToStars = (rating: number) => ( "★".repeat(Math.trunc(Math.floor(rating *  2) / 2)) + '\u2be8'.repeat(Math.floor(rating * 2) % 2) + "☆".repeat(5-(Math.trunc(Math.floor(rating * 2)/2) + (Math.floor(rating * 2) % 2)))
+    )
 
     return (
     <>
@@ -63,6 +56,7 @@ const Pin:React.FC<NameAndRating> = ({name, rating, onImage}) =>
 
 const MapMarker:React.FC<MapIdk> = ({mapItem}) => {
     const [onImage, setOnImage] = useState(false);
+    const navigate = useNavigate();
 
     const marker = <AdvancedMarker 
         position={{
@@ -76,6 +70,13 @@ const MapMarker:React.FC<MapIdk> = ({mapItem}) => {
             console.log("leaving ", mapItem.location_id);
             setOnImage(false)}
         }
+        onClick={() => {
+            // replace with actual location page
+            navigate({
+                to: "/login"
+            })
+            console.log("clicked : ", mapItem.location_id);
+        }}
     >
         <Pin name={mapItem.name} rating={mapItem.overall_rating} onImage={onImage}/>
     </AdvancedMarker>
@@ -85,17 +86,18 @@ const MapMarker:React.FC<MapIdk> = ({mapItem}) => {
 
 const MapPage = () => {
     // temp variables as placeholders, these should be part of the user object
-    const [studySpots, setStudySpots] = useState(0);
-    const [username, setUsername] = useState("Placeholder");
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState<User | null>(null);
     const [maps, setMaps] = useState<any[]>([]);
 
-    // useEffect(() => {
-    //     // make call to backend given userid
-    //     const userID = localStorage.getItem("userid");
-    //     // const user: User | null = 
-    //     // we'd call setUsername and setStudyspots here
-    // })
+    useEffect(() => {
+        const loadUser = async () => {
+            // const userID = localStorage.getItem("userid");
+            const userId = 0;
+            const user: User | null = await UserFunctions.GetUser(userId);
+            setUser(user);
+        }
+        loadUser();
+    }, [])
 
     useEffect(() => {
         const loadMap = async () => {
@@ -112,12 +114,14 @@ const MapPage = () => {
     return (
         <>
         <Stack gap="sm">
-            <Group>
-                <Stack gap="sm" m="lg">
-                    <Text fw="bold" size="xl">{username}</Text>
-                    <Text mt="-1rem" size="sm" c="gray">{studySpots} study spots rated!</Text>
-                </Stack>
-            </Group>
+            { user &&
+                <Group>
+                    <Stack gap="sm" m="lg">
+                        <Text fw="bold" size="xl">{user.user_name}</Text>
+                        <Text mt="-1rem" size="sm" c="gray">{user.reviews_created} study spots rated!</Text>
+                    </Stack>
+                </Group>
+            }
             <Center>
                 <APIProvider apiKey="AIzaSyCL_6epWdJCId8ZiO3t4Oz9EssJLKqBInc">
                     <div style={{
@@ -144,3 +148,15 @@ const MapPage = () => {
 }
 
 export default MapPage;
+
+
+        // 4.5, 4 filled, 5-4 = 1 empty,
+        // potentially %
+        // rating -> [0, 10] floor to the nearest .5 rating 
+        // 4 -> every collection of 4 / 2 == 2 star, 4 % 2 == 0, 0 half stars
+        // 5 -> 5 / 2 == 2 stars, 5 % 2 == 1, 1 half star 2 stars + half star
+        // 4.5 * 2 = 9 half stars
+        // 4.67
+        // const hello: number = Math.floor(rating * 2);
+        //9/2 = trun(4.5) = 4 + 1 + (5-4) = 1
+        // successfully onelined :D
