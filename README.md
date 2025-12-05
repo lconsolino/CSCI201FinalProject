@@ -52,7 +52,7 @@ mysql -u root -p CSCI201_PROJECT_DATABASE < COMPLETE_CSCI201_Project_Database.sq
    ```bash
    curl http://localhost:8080/CSCI201_FinalProject/map_locations
    ```
-   Should return JSON with 3 locations.
+   Should return JSON with 5 locations.
 
 ### 3. Frontend Setup
 
