@@ -3,6 +3,9 @@ import { Button, Switch, Slider, Box, Title, Text, Group, Stack, Paper, Avatar, 
 import { useNavigate } from '@tanstack/react-router';
 import axios from 'axios';
 import './ReviewNew.css';
+import Navbar from '../../components/Navbar';
+import type { User } from '../../types/User';
+import { GetUser } from '../../api/login-service';
 
 interface ReviewFormData {
   wifi:boolean;
@@ -30,6 +33,7 @@ const CloseIcon=()=> (
 );
 
 const ReviewNew = () => {
+  const [user, setUser] = useState<User | null>(null);
   const navigate = useNavigate();
   
   // get location ID from URL params
@@ -41,6 +45,15 @@ const ReviewNew = () => {
 
   // fetch location name from backend
   const [locationName, setLocationName] = useState("Loading...");
+
+  useEffect(() => {
+      const loadUser = async () => {
+          const userID = localStorage.getItem("user_id");
+          const user: User | null = await GetUser(Number(userID));
+          setUser(user);
+      }
+      loadUser();
+  }, [])
   
   useEffect(() => {
     const fetchLocationName = async () => {
@@ -57,11 +70,6 @@ const ReviewNew = () => {
     fetchLocationName();
   }, [locationId]);
   
-  // TODO: get from auth context
-  const userName = "vivpang";
-  const reviewCount = 6; // need no hard code, need a database variable for this to keep tract for each of the users 
-  const userId = 1; // TODO: get from auth context
-
   const[formData, setFormData]=useState<ReviewFormData>({
     wifi: true,
     restrooms: true,
@@ -96,7 +104,7 @@ const ReviewNew = () => {
 
     const reviewData = {
       location_id: locationId.toString(),
-      user_id: userId.toString(), 
+      user_id: user?.user_id.toString(), 
       noise_level: formData.noiseLevel.toString(), // int: 0, 1, or 2
       seating_availability: formData.seatingAvailability.toString(), //int: 0, 1, or 2
       has_wifi: formData.wifi ? "1":"0", //bool
@@ -153,29 +161,7 @@ const ReviewNew = () => {
   return (
     <Box bg="white" style={{ minHeight: '100vh' }}>
       <Paper className="review-paper" radius={0} shadow="sm">
-        {/* header with CLOSE Button */}
-        <Group className="review-header" justify="space-between">
-          <Group gap="md">
-            <Avatar size="lg" radius="xl" color="dark">
-              {userName.substring(0, 2).toUpperCase()}
-            </Avatar>
-            <div>
-              <Text size="lg" fw={600}>{userName}</Text>
-              <Text size="sm" c="dimmed">{reviewCount} Study Spots Rated!</Text>
-            </div>
-          </Group>
-          <ActionIcon
-            variant="filled"
-            radius="xl"
-            size="lg"
-            aria-label="Close"
-            bg={colors.cardinal}
-            onClick={() => navigate({ to: '/locations', search: { id: locationId } })}
-          >
-            <CloseIcon />
-          </ActionIcon>
-        </Group>
-
+        <Navbar user={user}></Navbar>
         {/* Content */}
         <Stack className="review-content" gap="xl">
           <Title order={2} className="review-title" c={colors.charcoal}>
@@ -349,7 +335,7 @@ const ReviewNew = () => {
                   size="xl"
                   color={colors.cardinal}
                 />
-                <Text size="sm" c="white">
+                <Text size="sm" c="black">
                   {formData.rating === 0 && 'Tap to rate'}
                   {formData.rating === 1 && '⭐ Poor'}
                   {formData.rating === 2 && '⭐⭐ Fair'}

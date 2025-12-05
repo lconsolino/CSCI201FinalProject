@@ -34,7 +34,7 @@ const SignUpFields:React.FC<{goBackFromSignUp: () => void, navigate: UseNavigate
 
     return (
         <>
-            <TextInput placeholder="USC Email" onChange={(event) => setEmail(event.target.value)}/>
+            <TextInput placeholder="USC Email" pattern="^[a-zA-Z0-9._%+-]+@usc\.edu$" onChange={(event) => setEmail(event.target.value)}/>
             <PasswordInput placeholder="Password" onChange={(event) => setPassword(event.target.value)}/>
             <PasswordInput placeholder="Confirm Password" onChange={(event) => setConfirmPassword(event.target.value)}/>
             <Button bg="#990000" onClick={submitFields}>Submit</Button>
