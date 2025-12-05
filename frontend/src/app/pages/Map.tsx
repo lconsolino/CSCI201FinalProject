@@ -1,4 +1,4 @@
-import { Stack, Group, Text, Center, Image } from "@mantine/core";
+import { Stack, Group, Text, Center, Image, Button } from "@mantine/core";
 import { useState, useEffect } from "react";
 import type { User } from "../../types/User";
 import type { MapItem } from "../../types/MapItem";
@@ -9,6 +9,7 @@ import "../index.css"
 import { useNavigate } from "@tanstack/react-router";
 import { GetUser } from "../../api/login-service";
 export { Pin, HoverBox, MapMarker };
+import Navbar from "../../components/Navbar"
 
 interface NameAndRating {
     name: string,
@@ -86,15 +87,13 @@ const MapMarker:React.FC<MapIdk> = ({mapItem}) => {
 }
 
 const MapPage = () => {
-    // temp variables as placeholders, these should be part of the user object
     const [user, setUser] = useState<User | null>(null);
     const [maps, setMaps] = useState<any[]>([]);
 
     useEffect(() => {
         const loadUser = async () => {
-            // const userID = localStorage.getItem("userid");
-            const userId = 0;
-            const user: User | null = await GetUser(userId);
+            const userID = localStorage.getItem("user_id");
+            const user: User | null = await GetUser(Number(userID));
             setUser(user);
         }
         loadUser();
@@ -115,14 +114,7 @@ const MapPage = () => {
     return (
         <>
         <Stack gap="sm">
-            { user &&
-                <Group>
-                    <Stack gap="sm" m="lg">
-                        <Text fw="bold" size="xl">{user.user_name}</Text>
-                        <Text mt="-1rem" size="sm" c="gray">{user.reviews_created} study spots rated!</Text>
-                    </Stack>
-                </Group>
-            }
+            <Navbar user={user}></Navbar>
             <Center>
                 <APIProvider apiKey="AIzaSyCL_6epWdJCId8ZiO3t4Oz9EssJLKqBInc">
                     <div style={{
