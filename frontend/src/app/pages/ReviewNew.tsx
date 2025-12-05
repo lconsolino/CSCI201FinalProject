@@ -36,14 +36,12 @@ const ReviewNew = () => {
   const [user, setUser] = useState<User | null>(null);
   const navigate = useNavigate();
   
-  // get location ID from URL params
-  const locationId = useMemo(() => {
+  const locationId = useMemo(() => { //loc from loc id
     const params = new URLSearchParams(window.location.search);
     const id = Number(params.get("id"));
     return Number.isNaN(id) ? 1 : id;
   }, []);
 
-  // fetch location name from backend
   const [locationName, setLocationName] = useState("Loading...");
 
   useEffect(() => {
@@ -69,7 +67,7 @@ const ReviewNew = () => {
     };
     fetchLocationName();
   }, [locationId]);
-  
+
   const[formData, setFormData]=useState<ReviewFormData>({
     wifi: true,
     restrooms: true,
