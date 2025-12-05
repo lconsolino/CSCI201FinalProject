@@ -32,15 +32,19 @@ const CloseIcon=()=> (
 const ReviewNew = () => {
   const navigate = useNavigate();
   
-  // get location ID from URL params
-  const locationId = useMemo(() => {
+  const locationId = useMemo(() => { //loc from loc id
     const params = new URLSearchParams(window.location.search);
     const id = Number(params.get("id"));
     return Number.isNaN(id) ? 1 : id;
   }, []);
 
-  // fetch location name from backend
   const [locationName, setLocationName] = useState("Loading...");
+  const userId = useMemo(() => {
+    const storedUserId = localStorage.getItem("user_id");
+    return storedUserId ? parseInt(storedUserId, 10) : 1;
+  }, []);
+  const [userName, setUserName] = useState("Loading...");
+  const [reviewCount, setReviewCount] = useState(0);
   
   useEffect(() => {
     const fetchLocationName = async () => {
@@ -54,13 +58,26 @@ const ReviewNew = () => {
         setLocationName("Unknown Location");
       }
     };
+
+    const fetchUserInfo = async () => {
+      try {
+        const response = await axios.get('/api/userInfo', {
+          params: { userId }
+        });
+        if (response.data.success === "true") {
+          setUserName(response.data.username || "User");
+          setReviewCount(response.data.reviewsCreated || 0);
+        }
+      } catch (error) {
+        console.error("Failed to fetch user info", error);
+        setUserName("User");
+        setReviewCount(0);
+      }
+    };
+
     fetchLocationName();
-  }, [locationId]);
-  
-  // TODO: get from auth context
-  const userName = "vivpang";
-  const reviewCount = 6; // need no hard code, need a database variable for this to keep tract for each of the users 
-  const userId = 1; // TODO: get from auth context
+    fetchUserInfo();
+  }, [locationId, userId]);
 
   const[formData, setFormData]=useState<ReviewFormData>({
     wifi: true,
