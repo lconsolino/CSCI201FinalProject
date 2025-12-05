@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Box, Stack, Text, Group, Paper, Button, TextInput, Select, ActionIcon, Rating } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
-import axios from "axios";
+import locationService from "../../api/location-service";
 import "../index.css";
 
 const colors = {
@@ -130,10 +130,8 @@ const LocationDetailPage = () => {
     useEffect(() => {
         const fetchLocation = async () => {
             try {
-                // Fetch all locations and filter for the one we need
-                const locationsRes = await axios.get("/api/map_locations");
-                const allLocations = locationsRes.data.Locations || [];
-                const loc = allLocations.find((l: any) => l.LocationId === locationId);
+                // Fetch location by ID using location service
+                const loc = await locationService.getLocationById(locationId);
                 
                 if (!loc) {
                     setError("Location not found");
@@ -143,8 +141,7 @@ const LocationDetailPage = () => {
                 // Fetch reviews for this location
                 let reviews: ReviewItem[] = [];
                 try {
-                    const reviewsRes = await axios.get("/api/view_reviews", { params: { location_id: locationId } });
-                    const reviewsData = Array.isArray(reviewsRes.data) ? reviewsRes.data : (reviewsRes.data.Reviews || []);
+                    const reviewsData = await locationService.getLocationReviews(locationId);
                     reviews = reviewsData.map((r: any, index: number) => ({
                         id: r.review_id || index,
                         author: r.username || `User ${r.user_id}`,
