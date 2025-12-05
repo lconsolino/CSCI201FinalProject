@@ -60,25 +60,25 @@ const MapMarker:React.FC<MapIdk> = ({mapItem}) => {
 
     const marker = <AdvancedMarker 
         position={{
-            lat: mapItem.latitude,
-            lng: mapItem.longitude
+            lat: mapItem.Latitude,
+            lng: mapItem.Longitude
         }}
         onMouseEnter={() => {
-            console.log("entering ", mapItem.location_id); setOnImage(true)}
+            console.log("entering ", mapItem.LocationId); setOnImage(true)}
         }
         onMouseLeave={() => {
-            console.log("leaving ", mapItem.location_id);
+            console.log("leaving ", mapItem.LocationId);
             setOnImage(false)}
         }
         onClick={() => {
-            // replace with actual location page
             navigate({
-                to: "/login"
+                to: "/locations",
+                search: { id: mapItem.LocationId }
             })
-            console.log("clicked : ", mapItem.location_id);
+            console.log("clicked : ", mapItem.LocationId);
         }}
     >
-        <Pin name={mapItem.name} rating={mapItem.overall_rating} onImage={onImage}/>
+        <Pin name={mapItem.Name} rating={mapItem.Rating} onImage={onImage}/>
     </AdvancedMarker>
 
     return marker;
@@ -133,10 +133,16 @@ const MapPage = () => {
                         overflow: "hidden", 
                         background: "linear-gradient(white, white) padding-box, linear-gradient(to right, red, yellow),border-box"
                     }}>
-                    <Map center={lockedCenter} zoom={lockedZoom} mapId="599adc3042aa10953470124b"/>
+                    <Map 
+                        defaultCenter={lockedCenter} 
+                        defaultZoom={lockedZoom} 
+                        mapId="599adc3042aa10953470124b"
+                        gestureHandling="greedy"
+                        disableDefaultUI={false}
+                    />
                     {
                         maps.map((mapItem) => (
-                            <MapMarker key={mapItem.location_id} mapItem={mapItem}></MapMarker>
+                            <MapMarker key={mapItem.LocationId} mapItem={mapItem}></MapMarker>
                         ))
                     }
                     </div>

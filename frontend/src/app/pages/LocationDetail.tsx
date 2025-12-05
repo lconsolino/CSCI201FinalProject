@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Box, Stack, Text, Group, Paper, Button, TextInput, Select, ActionIcon, Rating } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
+import axios from "axios";
 import "../index.css";
 
 const colors = {
@@ -15,6 +16,7 @@ interface ReviewItem {
     author: string
     ago: string
     comment: string
+    rating: number
 }
 
 interface LocationDetail {
@@ -45,57 +47,6 @@ interface LocationDetail {
 }
 
 const heroFromCoords = (_lat: number, _lng: number) => `white-placeholder`;
-
-const sampleLocations: Record<number, LocationDetail> = {
-    1: {
-        id: 1,
-        name: "Doheny Library",
-        address: "3550 Trousdale Parkway, Los Angeles, CA 90089",
-        description: "It looks very pretty :) TRUE ",
-        rating: 4.5,
-        numReviews: 4,
-        latitude: 34.0202,
-        longitude: -118.2837,
-        essentials: { wifi: true, restrooms: true, outlets: true },
-        transportation: { metro: true, bikeRacks: true, parking: true },
-        other: { seating: "Some", noise: "Quiet" },
-        reviews: [
-            { id: 1, author: "John Doe", ago: "recently", comment: "It looks very pretty :) TRUE " }
-        ]
-    },
-    2: {
-        id: 2,
-        name: "Leavey Library",
-        address: "651 W 35th St, Los Angeles, CA 90089",
-        description: "It's open 24/7 yay!",
-        rating: 3.0,
-        numReviews: 4,
-        latitude: 34.0219,
-        longitude: -118.2829,
-        essentials: { wifi: true, restrooms: true, outlets: true },
-        transportation: { metro: true, bikeRacks: true, parking: true },
-        other: { seating: "Plentiful", noise: "Moderate" },
-        reviews: [
-            { id: 2, author: "John Doe", ago: "recently", comment: "It's open 24/7 yay!" }
-        ]
-    },
-    3: {
-        id: 3,
-        name: "Annenberg",
-        address: "651 W 35th St, Los Angeles, CA 90089dk",
-        description: "good sandwiches and coffee",
-        rating: 5.0,
-        numReviews: 4,
-        latitude: 34.0220,
-        longitude: -118.2866,
-        essentials: { wifi: true, restrooms: true, outlets: true },
-        transportation: { metro: true, bikeRacks: true, parking: true },
-        other: { seating: "Some", noise: "Quiet" },
-        reviews: [
-            { id: 3, author: "John Doe", ago: "recently", comment: "good sandwiches and coffee" }
-        ]
-    }
-};
 
 const pillStyle = {
     background: colors.cardinal,
@@ -162,12 +113,6 @@ const CaretDown = () => (
     </svg>
 );
 
-// star helper left here for parity with Map, but not used after reverting to Mantine Rating.
-const ratingToStars = (rating: number) =>
-    "★".repeat(Math.trunc(Math.floor(rating * 2) / 2)) +
-    "⭑".repeat(Math.floor(rating * 2) % 2) +
-    "☆".repeat(5 - (Math.trunc(Math.floor(rating * 2) / 2) + (Math.floor(rating * 2) % 2)));
-
 const LocationDetailPage = () => {
     const locationId = useMemo(() => {
         const params = new URLSearchParams(window.location.search);
@@ -175,14 +120,108 @@ const LocationDetailPage = () => {
         return Number.isNaN(id) ? 1 : id;
     }, []);
 
-    const detail = sampleLocations[locationId] ?? sampleLocations[1];
+    const [detail, setDetail] = useState<LocationDetail | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [isFavorite, setIsFavorite] = useState(false);
-    const heroUrl = detail.heroImage ?? heroFromCoords(detail.latitude, detail.longitude);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [filterBy, setFilterBy] = useState<string | null>(null);
+
+    useEffect(() => {
+        const fetchLocation = async () => {
+            try {
+                // Fetch all locations and filter for the one we need
+                const locationsRes = await axios.get("/api/map_locations");
+                const allLocations = locationsRes.data.Locations || [];
+                const loc = allLocations.find((l: any) => l.LocationId === locationId);
+                
+                if (!loc) {
+                    setError("Location not found");
+                    return;
+                }
+
+                // Fetch reviews for this location
+                let reviews: ReviewItem[] = [];
+                try {
+                    const reviewsRes = await axios.get("/api/view_reviews", { params: { location_id: locationId } });
+                    const reviewsData = Array.isArray(reviewsRes.data) ? reviewsRes.data : (reviewsRes.data.Reviews || []);
+                    reviews = reviewsData.map((r: any, index: number) => ({
+                        id: r.review_id || index,
+                        author: r.username || `User ${r.user_id}`,
+                        ago: r.created_at ? new Date(r.created_at).toLocaleDateString() : "recently",
+                        comment: r.comment || "No comment provided.",
+                        rating: r.rating || 0
+                    }));
+                } catch (err) {
+                    console.error("Failed to load reviews", err);
+                }
+
+                const normalized: LocationDetail = {
+                    id: loc.LocationId,
+                    name: loc.Name,
+                    address: loc.Description || "USC Campus",  // Using description as address since no address field exists
+                    description: loc.Description || "",
+                    rating: loc.Rating ?? 0,
+                    numReviews: loc.NumReviews ?? 0,
+                    latitude: loc.Latitude,
+                    longitude: loc.Longitude,
+                    essentials: {
+                        wifi: (loc.Wifi ?? 0) > 0.5,
+                        restrooms: (loc.Restrooms ?? 0) > 0.5,
+                        outlets: (loc.Outlets ?? 0) > 0.5
+                    },
+                    transportation: {
+                        metro: (loc.Metro ?? 0) > 0.5,
+                        bikeRacks: (loc.Bikes ?? 0) > 0.5,
+                        parking: (loc.Parking ?? 0) > 0.5
+                    },
+                    other: {
+                        seating: loc.Seating < 0.5 ? "Limited" : loc.Seating < 1.5 ? "Some" : "Plenty",
+                        noise: loc.Noise < 0.5 ? "Quiet" : loc.Noise < 1.5 ? "Moderate" : "Loud"
+                    },
+                    reviews: reviews
+                };
+                setDetail(normalized);
+            } catch (err) {
+                setError("Failed to load location");
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchLocation();
+    }, [locationId]);
+
+    const heroUrl = detail?.heroImage ?? (detail ? heroFromCoords(detail.latitude, detail.longitude) : "");
     const navigate = useNavigate();
+
+    // Filter and sort reviews
+    const filteredReviews = useMemo(() => {
+        if (!detail) return [];
+        
+        let result = [...detail.reviews];
+        
+        // Apply search filter
+        if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase();
+            result = result.filter(r => 
+                r.comment.toLowerCase().includes(query) || 
+                r.author.toLowerCase().includes(query)
+            );
+        }
+        
+        // Apply sorting
+        if (filterBy === "recent") {
+            // Already sorted by created_at DESC from backend
+        } else if (filterBy === "oldest") {
+            result.reverse();
+        }
+        
+        return result;
+    }, [detail, searchQuery, filterBy]);
 
     return (
         <Box bg="white">
-            <Box pos="relative" h="320px" style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.15)), url(${heroUrl})`, backgroundSize: "cover", backgroundPosition: "center" }}>
+            <Box pos="relative" h="320px" style={{ backgroundImage: heroUrl ? `linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.15)), url(${heroUrl})` : undefined, backgroundSize: "cover", backgroundPosition: "center", backgroundColor: "white" }}>
                 <Group justify="space-between" p="lg">
                     <ActionIcon
                         variant="filled"
@@ -190,6 +229,7 @@ const LocationDetailPage = () => {
                         size="lg"
                         aria-label="Back"
                         bg={colors.cardinal}
+                        onClick={() => navigate({ to: "/map" })}
                     >
                         <ArrowIcon />
                     </ActionIcon>
@@ -216,6 +256,9 @@ const LocationDetailPage = () => {
             withBorder
             style={{ background: "white", position: "relative", paddingBottom: `${CTA_HEIGHT + 48}px`, borderRadius: "18px 18px 0 0" }}
         >
+                {loading && <Text c="dimmed">Loading...</Text>}
+                {error && !loading && <Text c="red">{error}</Text>}
+                {!loading && !error && detail && (
                 <Stack gap="md">
                     <Stack gap="xs" style={{ marginBottom: "0.25rem" }}>
                         <Text fw="bold" size="32px" c={colors.charcoal}>{detail.name}</Text>
@@ -257,6 +300,8 @@ const LocationDetailPage = () => {
                                 <TextInput
                                     placeholder="Search in comments"
                                     leftSection={<SearchIcon />}
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.currentTarget.value)}
                                 />
                                 <Select
                                     placeholder="Filter"
@@ -264,16 +309,17 @@ const LocationDetailPage = () => {
                                     leftSection={<FilterIcon />}
                                     rightSection={<CaretDown />}
                                     rightSectionPointerEvents="none"
+                                    value={filterBy}
+                                    onChange={setFilterBy}
                                     data={[
                                         { label: "Most recent", value: "recent" },
-                                        { label: "Highest rated", value: "high" },
-                                        { label: "Lowest rated", value: "low" }
+                                        { label: "Oldest", value: "oldest" }
                                     ]}
                                 />
                             </Stack>
                             <Stack gap="md" style={{ paddingBottom: "1.5rem" }}>
                                 {
-                                    detail.reviews.map((review) => (
+                                    filteredReviews.map((review) => (
                                         <Box key={review.id} style={{ padding: "0.5rem 0", borderBottom: "1px solid #e6e6e6" }}>
                                             <Stack gap="xs">
                                                 <Group justify="space-between">
@@ -288,7 +334,8 @@ const LocationDetailPage = () => {
                             </Stack>
                         </Stack>
                     </Stack>
-                </Stack>
+                    </Stack>
+                )}
             </Paper>
             <Box
                 style={{
