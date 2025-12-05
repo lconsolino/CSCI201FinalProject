@@ -94,39 +94,46 @@ const ReviewNew = () => {
       return;
     }
 
-    // Prepare data matching SQL database schema exactly
     const reviewData = {
-      location_id: locationId,
-      user_id: userId,
-      noise_level: formData.noiseLevel, // int: 0, 1, or 2
-      seating_availability: formData.seatingAvailability, //int: 0, 1, or 2
-      has_wifi: formData.wifi, //bool
-      has_restrooms: formData.restrooms, // bool
-      has_outlets: formData.outlets, //bool
-      near_metro: formData.nearMetro, //bool
-      has_parking: formData.nearParking, //bool
-      has_bike_racks: formData.nearBikeRacks, //bool
-      rev_rating: formData.rating, // int: 1-5
-      comment: formData.comment || null // VARCHAR(500) or null
+      location_id: locationId.toString(),
+      user_id: userId.toString(), 
+      noise_level: formData.noiseLevel.toString(), // int: 0, 1, or 2
+      seating_availability: formData.seatingAvailability.toString(), //int: 0, 1, or 2
+      has_wifi: formData.wifi ? "1":"0", //bool
+      has_restrooms: formData.restrooms? "1":"0", // bool
+      has_outlets: formData.outlets? "1":"0", //bool
+      near_metro: formData.nearMetro? "1":"0", //bool
+      has_parking: formData.nearParking? "1":"0", //bool
+      has_bike_racks: formData.nearBikeRacks? "1":"0", //bool
+      rev_rating: formData.rating.toString(), // int: 1-5
+      comment: formData.comment || "" 
     };
 
     // console.log('Submitting review data:', reviewData);
     
     try {
-      const response = await axios.post('/api/add_review', reviewData);
+      const response = await axios.post('/api/add_review_2', reviewData, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
       
       console.log('Review submitted successfully:', response.data);
-      alert('Review submitted successfully!');
-      navigate({ to: '/locations', search: { id: locationId } }); ///nav back to location details
-    } catch(error){
+      
+      if (response.data.success) {
+        alert('Review submitted successfully!');
+        navigate({ to: '/locations', search: { id: locationId } });
+      } else {
+        alert('Failed to submit review. Please try again.');
+      }
+    } catch (error) {
       console.error('Error submitting review:', error);
       
       if (axios.isAxiosError(error)) {
         if (error.response) {
-          // server responded with error
-          alert(`Failed to submit review: ${error.response.data?.message || 'Server error'}`);
+          alert(`Failed to submit review: Server returned ${error.response.status}`);
         } else if (error.request) {
-          alert('Failed to submit review: No response from server. Please check if the backend is running.');
+          alert('Failed to submit review: No response from server. Please check if Tomcat is running on port 8080.');
         } else {
           alert(`Failed to submit review: ${error.message}`);
         }
@@ -135,6 +142,7 @@ const ReviewNew = () => {
       }
     }
   };
+
   // for the seating and noisy levels (both only has 3 slots selections on the slider)
   const sliderMarks = [
     { value: 0, label: '' },
