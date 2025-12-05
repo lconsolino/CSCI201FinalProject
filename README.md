@@ -43,12 +43,17 @@ mysql -u root -p CSCI201_PROJECT_DATABASE < COMPLETE_CSCI201_Project_Database.sq
    - Copy all `.java` files from `backend/servlets/`
    - Paste into `src/main/java/com/csci201/servlets/` in Eclipse
 
-3. **Deploy to Tomcat:**
+3. **Configure Build Path:**
+   - Right-click project → Build Path → Configure Build Path...
+   - Navigate to the Java Build Path → Libraries → Classpath
+   - Select Add JARs... and select the two .jar files
+   - Click Apply and Close
+4. **Deploy to Tomcat:**
    - Right-click project → Run As → Run on Server
    - Select Tomcat 10.1
    - Wait for server to start
 
-4. **Test Backend:**
+5. **Test Backend:**
    ```bash
    curl http://localhost:8080/CSCI201_FinalProject/map_locations
    ```
