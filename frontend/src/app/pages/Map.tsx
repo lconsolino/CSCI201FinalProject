@@ -7,7 +7,8 @@ import GetAllLocations from "../../api/map-service";
 import pin from "../../assets/pin.png";
 import "../index.css"
 import { useNavigate } from "@tanstack/react-router";
-import UserFunctions from "../../api/login-service"
+import { GetUser } from "../../api/login-service";
+export { Pin, HoverBox, MapMarker };
 
 interface NameAndRating {
     name: string,
@@ -93,7 +94,7 @@ const MapPage = () => {
         const loadUser = async () => {
             // const userID = localStorage.getItem("userid");
             const userId = 0;
-            const user: User | null = await UserFunctions.GetUser(userId);
+            const user: User | null = await GetUser(userId);
             setUser(user);
         }
         loadUser();
