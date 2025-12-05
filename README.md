@@ -20,22 +20,13 @@ CREATE DATABASE CSCI201_PROJECT_DATABASE;
 exit;
 ```
 
-Run the SQL scripts in this order:
+Run the SQL script:
 
 ```bash
 cd backend/database
 
-# 1. Create tables and schema
-mysql -u root -p CSCI201_PROJECT_DATABASE < CSCI201_Project_Database.sql
+mysql -u root -p CSCI201_PROJECT_DATABASE < COMPLETE_CSCI201_Project_Database.sql
 
-# 2. Insert user data
-mysql -u root -p CSCI201_PROJECT_DATABASE < CSCI201_Project_User_Table_Starter.sql
-
-# 3. Insert location data
-mysql -u root -p CSCI201_PROJECT_DATABASE < CSCI201_Project_Locations_Table_Starter.sql
-
-# 4. Insert review data
-mysql -u root -p CSCI201_PROJECT_DATABASE < CSCI201_Project_Review_Table_Starter.sql
 ```
 
 **Important:** Update the database password in all servlet files to match your MySQL root password.
