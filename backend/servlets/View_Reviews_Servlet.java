@@ -36,7 +36,11 @@ public class View_Reviews_Servlet extends HttpServlet {
             conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/CSCI201_PROJECT_DATABASE?"
                     + "user=root&password=root");
 
-            String query = "SELECT user_id, rev_rating, comment, rev_created_at FROM reviews WHERE location_id = ? ORDER BY rev_created_at DESC";
+            String query = "SELECT r.user_id, u.user_name, r.rev_rating, r.comment, r.rev_created_at " +
+                          "FROM reviews r " +
+                          "LEFT JOIN Users u ON r.user_id = u.user_id " +
+                          "WHERE r.location_id = ? " +
+                          "ORDER BY r.rev_created_at DESC";
             ps = conn.prepareStatement(query);
             ps.setInt(1, locationId);
             rs = ps.executeQuery();
@@ -52,6 +56,8 @@ public class View_Reviews_Servlet extends HttpServlet {
                 }
 
                 int userId = rs.getInt("user_id");
+                String userName = rs.getString("user_name");
+                String userNameStr = (userName != null) ? escapeJson(userName) : "Anonymous";
                 int rating = rs.getInt("rev_rating");
                 String comment = rs.getString("comment");
                 String commentStr = (comment != null) ? escapeJson(comment) : "";
@@ -59,6 +65,7 @@ public class View_Reviews_Servlet extends HttpServlet {
 
                 jsonResponse.append("{");
                 jsonResponse.append("\"user_id\": ").append(userId).append(",");
+                jsonResponse.append("\"username\": \"").append(userNameStr).append("\",");
                 jsonResponse.append("\"rating\": ").append(rating).append(",");
                 jsonResponse.append("\"comment\": \"").append(commentStr).append("\",");
                 jsonResponse.append("\"created_at\": \"").append(createdAt).append("\"");

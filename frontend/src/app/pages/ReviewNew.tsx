@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Button, Switch, Slider, Box, Title, Text, Group, Stack, Paper, Avatar, ActionIcon, Rating, Textarea } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 import axios from 'axios';
@@ -29,13 +29,6 @@ const CloseIcon=()=> (
   </svg>
 );
 
-// sample locations data, replace with actual API call
-const sampleLocations: Record<number, { id: number; name: string }> = {
-  1: { id: 1, name: "Doheny Library" },
-  2: { id: 2, name: "Leavey Library" },
-  3: { id: 3, name: "Annenberg" }
-};
-
 const ReviewNew = () => {
   const navigate = useNavigate();
   
@@ -46,8 +39,23 @@ const ReviewNew = () => {
     return Number.isNaN(id) ? 1 : id;
   }, []);
 
-  // get location name
-  const locationName = sampleLocations[locationId]?.name || "Unknown Location";
+  // fetch location name from backend
+  const [locationName, setLocationName] = useState("Loading...");
+  
+  useEffect(() => {
+    const fetchLocationName = async () => {
+      try {
+        const response = await axios.get('/api/map_locations');
+        const locations = response.data.Locations || [];
+        const location = locations.find((loc: any) => loc.LocationId === locationId);
+        setLocationName(location?.Name || "Unknown Location");
+      } catch (error) {
+        console.error("Failed to fetch location name", error);
+        setLocationName("Unknown Location");
+      }
+    };
+    fetchLocationName();
+  }, [locationId]);
   
   // TODO: get from auth context
   const userName = "vivpang";
@@ -105,7 +113,7 @@ const ReviewNew = () => {
     // console.log('Submitting review data:', reviewData);
     
     try {
-      const response = await axios.post('/api/reviews', reviewData);
+      const response = await axios.post('/api/add_review', reviewData);
       
       console.log('Review submitted successfully:', response.data);
       alert('Review submitted successfully!');
