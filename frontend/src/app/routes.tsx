@@ -1,4 +1,4 @@
-import { createRootRoute, createRoute, Router } from "@tanstack/react-router"
+import { createRootRoute, createRoute, Router, redirect } from "@tanstack/react-router"
 import App from "./App"
 import Login from "./pages/Login"
 import MapPage from "./pages/Map"
@@ -6,7 +6,13 @@ import LocationDetailPage from "./pages/LocationDetail"
 import ReviewNew from "./pages/ReviewNew"
 
 const rootRoute = createRootRoute({
-    component: App
+    component: App,
+    beforeLoad: ({ location }) => {
+        // Redirect to login on first load (root path)
+        if (location.pathname === '/') {
+            throw redirect({ to: '/login' })
+        }
+    }
 })
 
 const loginRoute = createRoute({
