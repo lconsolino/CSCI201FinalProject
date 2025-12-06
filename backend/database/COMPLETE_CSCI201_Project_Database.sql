@@ -4,7 +4,7 @@ USE CSCI201_PROJECT_DATABASE;
 CREATE TABLE Users(
 	user_id INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
     user_name VARCHAR(30) NOT NULL,
-    usc_email VARCHAR(16) NOT NULL,
+    usc_email VARCHAR(40) NOT NULL,
     user_created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     reviews_created INT DEFAULT '0',
     password VARCHAR(30) DEFAULT 'test'
