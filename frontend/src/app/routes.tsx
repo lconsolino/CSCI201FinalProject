@@ -4,6 +4,7 @@ import Login from "./pages/Login"
 import MapPage from "./pages/Map"
 import LocationDetailPage from "./pages/LocationDetail"
 import ReviewNew from "./pages/ReviewNew"
+import SSO from "./pages/SSO"
 
 const rootRoute = createRootRoute({
     component: App,
@@ -39,6 +40,12 @@ const reviewRoute = createRoute({
     component: ReviewNew
 })
 
-const routeTree = rootRoute.addChildren([loginRoute, mapRoute, locationRoute, reviewRoute])
+const SSORoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/sso",
+    component: SSO
+})
+
+const routeTree = rootRoute.addChildren([loginRoute, mapRoute, locationRoute, reviewRoute, SSORoute])
 
 export const router = new Router({ routeTree })
