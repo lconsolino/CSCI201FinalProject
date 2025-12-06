@@ -82,6 +82,13 @@ const ReviewNew = () => {
   });
 
   const handleSubmit=async()=>{
+    // Check if user is signed in first
+    if (!user || !user.user_id) {
+      alert('Please sign in to submit a review.');
+      navigate({ to: '/login' });
+      return;
+    }
+
     const errors: string[] = [];
     if (formData.rating === 0) {
       errors.push('Please select a rating (1-5 stars)');
@@ -102,7 +109,7 @@ const ReviewNew = () => {
 
     const reviewData = {
       location_id: locationId.toString(),
-      user_id: user?.user_id.toString(), 
+      user_id: user.user_id.toString(), 
       noise_level: formData.noiseLevel.toString(), // int: 0, 1, or 2
       seating_availability: formData.seatingAvailability.toString(), //int: 0, 1, or 2
       has_wifi: formData.wifi ? "1":"0", //bool
