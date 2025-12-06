@@ -21,8 +21,6 @@ interface MapIdk {
     mapItem: MapItem
 }
 
-// TODO: Navigate to review pages onclick
-
 const HoverBox:React.FC<NameAndRating> = ({name, rating}) => {
 
     const ratingToStars = (rating: number) => ( "★".repeat(Math.trunc(Math.floor(rating *  2) / 2)) + '\u2be8'.repeat(Math.floor(rating * 2) % 2) + "☆".repeat(5-(Math.trunc(Math.floor(rating * 2)/2) + (Math.floor(rating * 2) % 2)))

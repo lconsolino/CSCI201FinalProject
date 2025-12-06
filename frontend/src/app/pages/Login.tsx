@@ -3,6 +3,7 @@ import uscLogo from "../../assets/USCLogo.svg"
 import { useCanGoBack, useNavigate, type UseNavigateResult} from "@tanstack/react-router";
 import { useState } from "react";
 import { login, signUp } from "../../api/login-service";
+import SSO from "./SSO";
 
 const SignUpFields:React.FC<{goBackFromSignUp: () => void, navigate: UseNavigateResult<string>}> = ({goBackFromSignUp, navigate}) =>{
     const [email, setEmail] = useState("");
@@ -67,9 +68,8 @@ const SignInFields:React.FC<{goBackFromSignIn: () => void, navigate: UseNavigate
     }
 
     const takeToSSO = () => {
-        localStorage.setItem("isLoggedIn",  "true");
         // make sso request
-        navigate({to: "/map"});
+        navigate({ to: "/sso" });
     }
 
     return (
@@ -77,7 +77,7 @@ const SignInFields:React.FC<{goBackFromSignIn: () => void, navigate: UseNavigate
             <TextInput placeholder="USC Email" onChange={(event) => setEmail(event.target.value)}/>
             <PasswordInput placeholder="Password" onChange={(event) => setPassword(event.target.value)}/>
             <Button bg="#990000" onClick={() => submitFields()}>Submit</Button>
-            {/* <Button bg="#990000" onClick={() => takeToSSO()}>Sign In With SSO</Button> */}
+            <Button bg="#990000" onClick={() => takeToSSO()}>Sign In With SSO</Button>
             <Button bg="#990000" onClick={goBackFromSignIn}>Go Back</Button>
         </>
     );
