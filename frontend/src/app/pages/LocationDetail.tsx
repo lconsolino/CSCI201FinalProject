@@ -86,12 +86,6 @@ const ArrowIcon = () => (
     </svg>
 );
 
-const HeartIcon = ({ filled }: { filled: boolean }) => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill={filled ? "white" : "none"} stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20.8 4.6c-1.9-1.7-4.8-1.5-6.6.4L12 7.3l-2.2-2.3c-1.8-1.9-4.7-2.1-6.6-.4-2.1 1.9-2.1 5.1 0 7.1L12 21l8.8-9.3c2-2 2-5.2 0-7.1z" />
-    </svg>
-);
-
 const SearchIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={colors.cardinal} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="11" cy="11" r="7" />
@@ -123,7 +117,6 @@ const LocationDetailPage = () => {
     const [detail, setDetail] = useState<LocationDetail | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [isFavorite, setIsFavorite] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [filterBy, setFilterBy] = useState<string | null>(null);
 
@@ -229,16 +222,6 @@ const LocationDetailPage = () => {
                         onClick={() => navigate({ to: "/map" })}
                     >
                         <ArrowIcon />
-                    </ActionIcon>
-                    <ActionIcon
-                        variant="filled"
-                        radius="xl"
-                        size="lg"
-                        aria-label="Favorite"
-                        bg={colors.cardinal}
-                        onClick={() => setIsFavorite((prev) => !prev)}
-                    >
-                        <HeartIcon filled={isFavorite} />
                     </ActionIcon>
                 </Group>
             </Box>
