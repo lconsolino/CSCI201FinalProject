@@ -16,6 +16,15 @@ export interface UserInfoResponse {
   reviewsCreated?: number;
 }
 
+export async function loginWithSSO(usc_email: string): Promise<SignInResponse> {
+  const params = new URLSearchParams;
+  params.append("usc_email", usc_email);
+  params.append("sso", "1");
+
+  const response = await axios.post(`${BASE_URL}/sign_in`, params);
+  return response.data;
+}
+
 export async function login(usc_email: string, password: string): Promise<SignInResponse> {
   const params = new URLSearchParams();
   params.append("usc_email", usc_email);

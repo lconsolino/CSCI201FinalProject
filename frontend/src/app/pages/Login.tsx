@@ -2,7 +2,7 @@ import { Button, Image, Text, Stack, Center, PasswordInput, TextInput, } from "@
 import uscLogo from "../../assets/USCLogo.svg"
 import { useCanGoBack, useNavigate, type UseNavigateResult} from "@tanstack/react-router";
 import { useState } from "react";
-import { login, signUp } from "../../api/login-service";
+import { login, signUp, loginWithSSO } from "../../api/login-service";
 import SSO from "./SSO";
 
 const SignUpFields:React.FC<{goBackFromSignUp: () => void, navigate: UseNavigateResult<string>}> = ({goBackFromSignUp, navigate}) =>{
@@ -67,9 +67,25 @@ const SignInFields:React.FC<{goBackFromSignIn: () => void, navigate: UseNavigate
         }
     }
 
-    const takeToSSO = () => {
+    const takeToSSO = async () => {
         // make sso request
         navigate({ to: "/sso" });
+        // get user id from an sso servlet?
+        const email = "placeholder";
+        try {
+            const response = await loginWithSSO(email);
+            console.log(response);
+            if (response.login_success) {
+                localStorage.setItem("user_id", response.user_id!.toString());
+                localStorage.setItem("isLoggedIn", "true");
+                navigate({ to: "/map" });
+            } else {
+                alert("Incorrect email or password");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Server error — could not sign in");
+        }
     }
 
     return (
