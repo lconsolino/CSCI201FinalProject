@@ -1,15 +1,13 @@
 import { Button, Image, Text, Stack, Center, PasswordInput, TextInput, } from "@mantine/core";
 import uscLogo from "../../assets/USCLogo.svg"
-import { useCanGoBack, useNavigate, type UseNavigateResult} from "@tanstack/react-router";
+import { useNavigate, type UseNavigateResult} from "@tanstack/react-router";
 import { useState } from "react";
-import { login, signUp, loginWithSSO } from "../../api/login-service";
-import SSO from "./SSO";
+import { login, signUp } from "../../api/login-service";
 
 const SignUpFields:React.FC<{goBackFromSignUp: () => void, navigate: UseNavigateResult<string>}> = ({goBackFromSignUp, navigate}) =>{
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-
     const submitFields = async () => {
         console.log(email, password, confirmPassword);
         if (password !== confirmPassword) {
@@ -19,7 +17,6 @@ const SignUpFields:React.FC<{goBackFromSignUp: () => void, navigate: UseNavigate
         try {
             const response = await signUp(email, password);
             console.log(response);
-
             if (response.login_success) {
                 localStorage.setItem("user_id", response.user_id!.toString());
                 localStorage.setItem("isLoggedIn", "true");
@@ -32,7 +29,6 @@ const SignUpFields:React.FC<{goBackFromSignUp: () => void, navigate: UseNavigate
             alert("Server error — could not sign up");
         }
     }
-
     return (
         <>
             <TextInput placeholder="USC Email" pattern="^[a-zA-Z0-9._%+-]+@usc\.edu$" onChange={(event) => setEmail(event.target.value)}/>
@@ -42,18 +38,15 @@ const SignUpFields:React.FC<{goBackFromSignUp: () => void, navigate: UseNavigate
             <Button bg="#990000" onClick={goBackFromSignUp}>Go Back</Button>
         </>
     );
-
 }
 
 const SignInFields:React.FC<{goBackFromSignIn: () => void, navigate: UseNavigateResult<string>}> = ({goBackFromSignIn, navigate}) => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-
     const submitFields = async () => {
         try {
             const response = await login(email, password);
             console.log(response);
-
             if (response.login_success) {
                 localStorage.setItem("user_id", response.user_id!.toString());
                 localStorage.setItem("isLoggedIn", "true");
@@ -67,26 +60,10 @@ const SignInFields:React.FC<{goBackFromSignIn: () => void, navigate: UseNavigate
         }
     }
 
-    const takeToSSO = async () => {
-        // make sso request
-        navigate({ to: "/sso" });
-        // get user id from an sso servlet?
-        const email = "placeholder";
-        try {
-            const response = await loginWithSSO(email);
-            console.log(response);
-            if (response.login_success) {
-                localStorage.setItem("user_id", response.user_id!.toString());
-                localStorage.setItem("isLoggedIn", "true");
-                navigate({ to: "/map" });
-            } else {
-                alert("Incorrect email or password");
-            }
-        } catch (err) {
-            console.error(err);
-            alert("Server error — could not sign in");
-        }
-    }
+    // THIS IS THE ONLY CHANGE
+    const takeToSSO = () => {
+        window.location.href = "/sso";
+    };
 
     return (
         <>
@@ -103,12 +80,10 @@ const Login = () => {
     const navigate = useNavigate();
     const [useSignIn, setUseSignIn] = useState(false);
     const [useSignUp, setUseSignUp] = useState(false);
-
     const takeToMapGuest = () => {
         localStorage.setItem("isLoggedIn", "false");
         navigate({to: "/map"});
     }
-
     return (
         <>
             <Center>
@@ -136,8 +111,4 @@ const Login = () => {
     );
 }
 
-// ᕕ( ᐛ )ᕗ 
-// (⸝⸝• - •⸝⸝)
-// kira & kevin wuz here
-// c++ better
 export default Login;
