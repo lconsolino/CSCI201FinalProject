@@ -17,7 +17,7 @@ export interface UserInfoResponse {
 }
 
 export async function loginWithSSO(usc_email: string): Promise<SignInResponse> {
-  const params = new URLSearchParams;
+  const params = new URLSearchParams();
   params.append("usc_email", usc_email);
   params.append("sso", "1");
 
@@ -51,7 +51,7 @@ export async function GetUser(userId: number): Promise<User | null> {
       user_id: userId,
       user_name: res.data.username,
       usc_email: res.data.email,
-      user_created_at: "", // backend doesn't send this
+      user_created_at: "",
       reviews_created: res.data.reviewsCreated,
     };
 
